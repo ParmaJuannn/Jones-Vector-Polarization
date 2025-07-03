@@ -1,5 +1,5 @@
 ! Building a 3D Vector Class for Fortran
-module VectorClass
+module vectorclass
     implicit none
 ! Build Vector Class
     type vector
@@ -34,7 +34,7 @@ contains
         return
     end subroutine print
 
-    ! Vector Addition/Subtraction
+    ! Vector Addition
     function add(dvec,va) result(addout)
         implicit none
         class(vector), intent(in) :: dvec, va
@@ -44,6 +44,17 @@ contains
         addout%z = dvec%z + va%z
         return
     end function add
+
+    ! Vector Subtraction
+    function sbt(dvec,va) result(subout)
+        implicit none
+        class(vector), intent(in) :: dvec, va
+        type(vector) :: subout
+        subout%x = dvec%x - va%x
+        subout%y = dvec%y - va%y
+        subout%z = dvec%z - va%z
+        return
+    end function sbt
 
     ! Scalar Multiplication    
     !real function smult(dvec,a) result(smultout)
