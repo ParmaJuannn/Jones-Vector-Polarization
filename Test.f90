@@ -1,6 +1,6 @@
 ! Test Program :D
 program Test
-    use vectorclass
+    use classes
     implicit none
 
         type(vector) :: VecA = vector(-1.0,3.0,4.0)
