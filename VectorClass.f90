@@ -10,13 +10,28 @@ module vectorclass
         procedure, pass :: norm
         procedure, pass :: print
         procedure, pass :: add
-    !    procedure, pass :: smult
-    !    procedure, pass :: vdot
-    !    procedure, pass :: vcross
+        procedure, pass :: sub
+        procedure, pass :: smult
+        procedure, pass :: dot
+        procedure, pass :: cross
 ! ...  
     end type
 
+        type matrix
+        real :: ...
+
+    contains
+        procedure, pass :: ...
+
+! ...  
+    end type
+
+
 contains
+
+
+
+
 ! Vector Functions
     ! Norm    
     real function norm(dvec)
@@ -46,7 +61,7 @@ contains
     end function add
 
     ! Vector Subtraction
-    function sbt(dvec,va) result(subout)
+    function sub(dvec,va) result(subout)
         implicit none
         class(vector), intent(in) :: dvec, va
         type(vector) :: subout
@@ -54,38 +69,38 @@ contains
         subout%y = dvec%y - va%y
         subout%z = dvec%z - va%z
         return
-    end function sbt
+    end function sub
 
     ! Scalar Multiplication    
-    !real function smult(dvec,a) result(smultout)
-    !    implicit none
-    !    class(vector), intent(in) :: dvec
-    !    real, intent(in) :: a   ! Scalar
-    !    type(vector) :: smultout
-    !    smultout%x = dec%x * a
-    !    smultout%y = dvec%y * a
-    !    smultout%z = dvec%z * av
-    !    return
-    !end function smult
+    function smult(dvec,a) result(smultout)
+        implicit none
+        type(vector) :: smultout
+        class(vector), intent(in) :: dvec
+        real, intent(in) :: a   ! Scalar
+        smultout%x = dvec%x * a
+        smultout%y = dvec%y * a
+        smultout%z = dvec%z * a
+        return
+    end function smult
 
     ! Vector Dot Product
-    !real function vdot(dvec, va) result(vdotout) 
-    !    implicit none
-    !    class(vector), intent(in) :: dvec, va
-    !    real :: vdotout
-    !    vdotout = (dvec%x * va%x) + (dvec%y * va%y) + (dvec%z * va%z)   
-    !    return
-    !end function vdot
+    real function dot(dvec, va) result(vdotout) 
+        implicit none
+        class(vector), intent(in) :: dvec, va
+        vdotout = (dvec%x * va%x) + (dvec%y * va%y) + (dvec%z * va%z)   
+        return
+    end function dot
 
     ! Vector Cross Product
-    !real function vcross(dvec) result(vcrossout)
-    !    implicit none
-    !    class(vector), intent(in) :: dvec, va
-    !    type(vector) :: vcrossout
-    !    vcrossout%x = (dvec%y * va%z) - (dvec%z * va%y)
-    !    vcrossout%y = (dvec%z * va%x) - (dvec%x * va%z)
-    !    vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
-    !    return
-    !end function vcross
+    ! Only works in 3 or 7*(w/o Jacobian Identity) Dimentions
+        function cross(dvec,va) result(vcrossout)
+        implicit none
+        class(vector), intent(in) :: dvec, va
+        type(vector) :: vcrossout
+        vcrossout%x = (dvec%y * va%z) - (dvec%z * va%y)
+        vcrossout%y = (dvec%z * va%x) - (dvec%x * va%z)
+        vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
+        return
+    end function cross
 
 end module VectorClass
