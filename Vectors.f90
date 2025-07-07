@@ -79,8 +79,8 @@ program animation
                 -preset slow -crf 18 animation.avi')
 
 ! Clear Cache
-!    call system('rm -rf dataANI')
-!    call system('rm -rf framesANI')
+    call system('rm -rf dataANI')
+    call system('rm -rf framesANI')
 
 ! Termination Section
     stop 0
