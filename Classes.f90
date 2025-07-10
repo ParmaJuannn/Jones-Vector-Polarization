@@ -1,55 +1,57 @@
-! Building a 3D Vector Class for Fortran
+! Fortran Classes :D
 module classes
     implicit none
-! Build Vector Class
+
+! Build Classes ---------------------------------------------------------------
+! 3D Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     type vector
-        real :: x
-        real :: y
-        real :: z
-    contains
-        procedure, pass :: norm
-        procedure, pass :: print
-        procedure, pass :: add
-        procedure, pass :: sub
-        procedure, pass :: smult
-        procedure, pass :: dot
-        procedure, pass :: cross
-! ...  
+        real :: x, y, z
+        contains
+            procedure, pass :: vnorm
+            procedure, pass :: vprint
+            procedure, pass :: vadd
+            procedure, pass :: vsub
+            procedure, pass :: vsmult
+            procedure, pass :: vdot
+            procedure, pass :: vcross
     end type
 
-!        type matrix
-!        real :: ...
+! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+      type jmat
+        real :: aa, ab, ba, bb
+        contains
+            procedure, pass :: mprint
+            procedure, pass :: msmult
+            procedure, pass :: mmmult
+            procedure, pass :: madd
+            procedure, pass :: msub
+            procedure, pass :: mtrans
+            procedure, pass :: mtrace
+            procedure, pass :: minvt
+    end type
 
-!    contains
-!        procedure, pass :: ...
+    contains
 
-! ...  
-!    end type
-
-contains
-
-
-
-
-! Vector Functions
+! FUNCTIONS -------------------------------------------------------------------
+! Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ! Norm    
-    real function norm(dvec)
+    real function vnorm(dvec) result(vnormout)
         implicit none
         class(vector), intent(in) :: dvec
-        norm = sqrt(dvec%x**2 + dvec%y**2 + dvec%z**2)
+        vnormout = sqrt(dvec%x**2 + dvec%y**2 + dvec%z**2)
         return
-    end function norm
+    end function vnorm
 
     ! Print 
-    subroutine print(dvec)
+    subroutine vprint(dvec)
        implicit none
         class(vector), intent(in) :: dvec
         write(*,*) '(',dvec%x,',',dvec%y,',',dvec%z,')'
         return
-    end subroutine print
+    end subroutine vprint
 
     ! Vector Addition
-    function add(dvec,va) result(addout)
+    function vadd(dvec,va) result(addout)
         implicit none
         class(vector), intent(in) :: dvec, va
         type(vector) :: addout
@@ -57,10 +59,10 @@ contains
         addout%y = dvec%y + va%y
         addout%z = dvec%z + va%z
         return
-    end function add
+    end function vadd
 
     ! Vector Subtraction
-    function sub(dvec,va) result(subout)
+    function vsub(dvec,va) result(subout)
         implicit none
         class(vector), intent(in) :: dvec, va
         type(vector) :: subout
@@ -68,10 +70,10 @@ contains
         subout%y = dvec%y - va%y
         subout%z = dvec%z - va%z
         return
-    end function sub
+    end function vsub
 
     ! Scalar Multiplication    
-    function smult(dvec,a) result(smultout)
+    function vsmult(dvec,a) result(smultout)
         implicit none
         type(vector) :: smultout
         class(vector), intent(in) :: dvec
@@ -80,19 +82,19 @@ contains
         smultout%y = dvec%y * a
         smultout%z = dvec%z * a
         return
-    end function smult
+    end function vsmult
 
     ! Vector Dot Product
-    real function dot(dvec, va) result(vdotout) 
+    real function vdot(dvec, va) result(vdotout) 
         implicit none
         class(vector), intent(in) :: dvec, va
         vdotout = (dvec%x * va%x) + (dvec%y * va%y) + (dvec%z * va%z)   
         return
-    end function dot
+    end function vdot
 
     ! Vector Cross Product
     ! Only works in 3 or 7*(w/o Jacobian Identity) Dimentions
-        function cross(dvec,va) result(vcrossout)
+    function vcross(dvec,va) result(vcrossout)
         implicit none
         class(vector), intent(in) :: dvec, va
         type(vector) :: vcrossout
@@ -100,6 +102,114 @@ contains
         vcrossout%y = (dvec%z * va%x) - (dvec%x * va%z)
         vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
         return
-    end function cross
+    end function vcross
+! 2x2 Matrix Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+    ! Print
+    subroutine mprint(dmat)
+        implicit none
+        class(jmat), intent(in) :: dmat
+        write(*,*) '[(',dmat%aa,',',dmat%ab,'),(',dmat%ba,',',dmat%bb,')]'
+        return
+    end subroutine mprint 
 
+    ! Matrix Multiplication
+    function mmmult(dmat,jma) result(mmmultout)
+        class(jmat), intent(in) :: dmat, jma
+        type(jmat) :: mmmultout
+        mmmultout%aa = dmat%aa * jma%aa + dmat%ab * jma%ba
+        mmmultout%ab = dmat%aa * jma%ab + dmat%ab * jma%bb
+        mmmultout%ba = dmat%ba * jma%aa + dmat%bb * jma%ba
+        mmmultout%bb = dmat%ba * jma%ab + dmat%bb * jma%bb
+        return
+    end function mmmult
+
+    ! Scaler Multiplication
+    function msmult(dmat,C) result(msmultout)
+        class(jmat), intent(in) :: dmat
+        real, intent(in) :: C
+        type(jmat) :: msmultout
+        msmultout%aa = C*dmat%aa
+        msmultout%ab = C*dmat%aa
+        msmultout%ba = C*dmat%ba
+        msmultout%bb = C*dmat%ba
+        return
+    end function msmult
+    
+    ! Addition
+    function madd(dmat,jma) result(maddout)
+        class(jmat), intent(in) :: dmat, jma
+        type(jmat) :: maddout
+        maddout%aa = dmat%aa + jma%aa
+        maddout%ab = dmat%ab + jma%ab
+        maddout%ba = dmat%ba + jma%ba
+        maddout%bb = dmat%bb + jma%bb 
+        return
+    end function madd
+
+    ! Subtraction
+    function msub(dmat,jma) result(msubout)
+        class(jmat), intent(in) :: dmat, jma
+        type(jmat) :: msubout
+        msubout%aa = dmat%aa - jma%aa
+        msubout%ab = dmat%ab - jma%ab
+        msubout%ba = dmat%ba - jma%ba
+        msubout%bb = dmat%bb - jma%bb 
+        return
+    end function msub
+
+    ! Transpose
+    function mtrans(dmat) result(mtransout)
+        class(jmat), intent(in) :: dmat
+        type(jmat) :: mtransout
+        mtransout%aa = dmat%aa
+        mtransout%ab = dmat%ba
+        mtransout%ba = dmat%ab
+        mtransout%bb = dmat%bb
+        return
+    end function mtrans
+
+    ! Trace
+    real function mtrace(dmat) result(mtraceout)
+        class(jmat), intent(in) :: dmat
+        mtraceout = dmat%aa + dmat%bb
+        return
+    end function mtrace
+
+    ! Inversion
+    function minvt(dmat) result(minvtout)
+        class(jmat), intent(in) :: dmat
+        type(jmat) :: minvtout
+        real :: norm
+        norm = dmat%aa * dmat%bb - dmat%ab * dmat%ba
+        minvtout%aa = 1/norm * dmat%bb
+        minvtout%ab = -1/norm * dmat%ab
+        minvtout%ba = -1/norm * dmat%ba 
+        minvtout%bb = 1/norm * dmat%aa
+        return
+    end function minvt
+
+! Combined --------------------------------------------------------------------
+! Conversions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    function vectomat(A,B) result(matout)
+        real, intent(in) :: A,B
+        type(jmat) :: matout
+        matout%aa = A
+        matout%ab = 0.0
+        matout%ba = B
+        matout%bb = 0.0
+        return
+    end function vectomat
+
+    function mattovec(dmat) result(vecout)
+        class(jmat), intent(in) :: dmat
+        type(vector) :: vecout
+        if (dmat%ab/=0.0 .OR. dmat%bb/=0.0) then
+            write(*,*) "Components a_12 or a_21 are not 0. Data will be lost during conversion."
+        end if
+        vecout%x = dmat%aa
+        vecout%y = dmat%ba
+        vecout%z = 0.0
+        return
+    end function mattovec
+    
 end module classes

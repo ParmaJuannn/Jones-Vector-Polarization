@@ -94,9 +94,10 @@ module gnustyle
         
         else if (PlotViaGnu == 0) then
             tmp = func
-            write(LUN,*) 'splot "dataANI/'//data_name//'" u 1:2:4 w l linestyle 1, &
-                         "dataANI/'//data_name//'" u 1:4:3 w l linestyle 3, &
-                         "dataANI/'//data_name//'" u 1:4:4 w l linestyle 7'
+            write(LUN,*) 'splot "dataANI/'//data_name//'" u 1:2:3 w l linestyle 7, &
+                         "dataANI/'//data_name//'" u 4:5:6 w l linestyle 1, &
+                         "dataANI/'//data_name//'" u 7:8:9 w l linestyle 3, &
+                         "dataANI/'//data_name//'" u 10:11:12 w l linestyle 5'
         
         else
             write(*,*) "Error: Var gnu is not y or n"

@@ -3,18 +3,25 @@ program Test
     use classes
     implicit none
 
-        type(vector) :: VecA = vector(-1.0,3.0,4.0)
-        type(vector) :: VecB = vector(2.0,0.0,0.25)
-        type(vector) :: VecOut, VecPut
+        type(jmat) :: MatA = jmat(1.0, 2.0, 3.0, 4.0)
+        type(jmat) :: JVec = jmat(0.5, 0.0, -1.0, 0.0)
+        type(jmat) :: OutMat
 
-        real :: C = 3.0, D = -2.0
+        type(vector) :: VecA = vector(1.0, 2.0, 3.0)
+        type(vector) :: VecB = vector(1.0, 0.5, -1.0)
+        type(vector) :: OutVec 
+
         real :: Out
 
-        VecOut = VecA%cross(VecB)
+        OutMat = MatA%minvt()
 
-        call VecA%print()
-        call VecB%print()
-        call VecOut%print()
+        call MatA%mprint()
+        !call JVec%mprint()
+        call OutMat%mprint()
+
+
+
+        !write(*,*) Out
 
     stop 0
 end program Test
