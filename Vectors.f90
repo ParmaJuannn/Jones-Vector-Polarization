@@ -102,7 +102,7 @@ program animation
                 NegRotMat = jmat(cos(-1.0*theta), -sin(-1.0*theta), sin(-1.0*theta), cos(-1.0*theta))
 
                 cvecEF = cvector(x, Electric%a, Electric%b)
-                cvecEF = cvector(x, Magnetic%a, Magnetic%b)
+                cvecMF = cvector(x, Magnetic%a, Magnetic%b)
                 if (t==1 .AND. i==1) then
                     write(*,*) "INPUT"
                     call JonesMat%mprint()
@@ -111,11 +111,11 @@ program animation
                     write(*,*) ""
                 end if
                 cvecEF = MatVecMult(cvecEF,JonesMat)
-                cvecMF = MatVecMult(cvecEF,JonesMat)
+                cvecMF = MatVecMult(cvecMF,JonesMat)
                 if (t==1 .AND. i==1) then
                     write(*,*) "POLARIZED"
                     call cvecEF%cvprint()
-                    call cvecEF%cvprint()
+                    call cvecMF%cvprint()
                     write(*,*) ""
                 end if
 
@@ -127,15 +127,15 @@ program animation
                 if (t==1 .AND. i==1) then
                     write(*,*) "Wave"
                     call cvecEF%cvprint()
-                    call cvecEF%cvprint()
+                    call cvecMF%cvprint()
                     write(*,*) ""
                 end if
                 vecEF = vector(cvecEF%x%re, cvecEF%y%re + cvecEF%y%im, cvecEF%z%re + cvecEF%z%im)
-                vecMF = vector(cvecEF%x%re, cvecMF%y%re + cvecMF%y%im, cvecMF%z%re + cvecMF%z%im)
+                vecMF = vector(cvecMF%x%re, cvecMF%y%re + cvecMF%y%im, cvecMF%z%re + cvecMF%z%im)
                 if (t==1 .AND. i==1) then
                     write(*,*) "FINAL"
                     call vecEF%vprint()
-                    call vecEF%vprint()
+                    call vecMF%vprint()
                     write(*,*) ""
                 end if
 

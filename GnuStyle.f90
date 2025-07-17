@@ -45,7 +45,7 @@ module gnustyle
         open (unit=LUN, file="framesANI/"//"temp.gnu", iostat=error)
 
         ! Terminal Settings
-        write(LUN,*) "set terminal png size 1440,1080"
+        write(LUN,*) "set terminal png size 1080,1080"
         write(LUN,*) 'set output "framesANI/'//frame_name//'"'
         
         !Range Settings
@@ -59,6 +59,8 @@ module gnustyle
         write(LUN,*) 'set ylabel "'//trim(titley)//'"'
         write(LUN,*) 'set zlabel "'//trim(titlez)//'"'
         write(LUN,*) 'set key title "'//trim(titlekey)//'"'
+
+        write(LUN,*) 'set ticslevel 0'
 
 ! Series Definitions        
     ! Red

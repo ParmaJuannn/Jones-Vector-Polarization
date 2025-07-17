@@ -19,7 +19,8 @@ module settings
 ! SIMULATION INPUTS -----------------------------------------------------------
     type(InputVec), parameter :: Electric = InputVec(CMPLX(1.0, 0.0), CMPLX(0.0, 0.0))   
     type(InputVec), parameter :: Magnetic = InputVec(CMPLX(0.0, 0.0), CMPLX(1.0, 0.0))
-    type(jmat), parameter :: JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 1.0), CMPLX(0.0, -1.0), CMPLX(1.0, 0.0))
+    
+    type(jmat), parameter :: JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(1.0, 0.0), CMPLX(1.0, 0.0), CMPLX(1.0, 0.0))
     real, parameter :: theta = pi/2.0
 ! VIDEO SETTINGS --------------------------------------------------------------
 ! ! XXX Optional (No Fortran Computation, all handelled in GnuPlot; Use 1 for "y" and 0 for"n")
@@ -27,12 +28,13 @@ module settings
 
 ! Computation Settings
     integer, parameter :: resolution = 100
-    integer, parameter :: frames = 120
+    integer, parameter :: frames = 40
 
 ! Camera Angle 
 ! ("Vertical Angle, Horizontal Angle" - Values Must be between 0 and 360) {Default is 60,30}
 ! "0,90" is (x,y); "90,90" is (y,z) view; "90,0" is (x,z) view
-    character(100), parameter :: view = "set view "//"60,30"
+! {Personal Recomendation, 60,45}
+    character(100), parameter :: view = "set view "//"60,45"
 
 ! Variable Ranges
     ! X Range
