@@ -1,32 +1,10 @@
-! Fortran Classes :D
+! Alex Prencis
+! 7/17/2025 (Version 1.0)
+! Fortran Class Directory
+!==============================================================================
 module classes
     implicit none
-
-! Build Classes ---------------------------------------------------------------
-! Complex Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    ! type cpx
-    !     real :: re, im     
-    !     contains
-    !         procedure, pass :: cnorm
-    !         procedure, pass :: cprint
-    !         procedure, pass :: conj
-    !         procedure, pass :: cadd
-    !         procedure, pass :: csub
-    !         procedure, pass :: csmult
-    !         procedure, pass :: cmult
-    ! end type
-! 3D Complex Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-    type cvector
-        complex :: x, y, z
-        contains    
-            procedure, pass :: cvnorm
-            procedure, pass :: cvprint
-            procedure, pass :: cvadd
-            procedure, pass :: cvsub
-            procedure, pass :: cvsmult
-            procedure, pass :: cvdot
-    end type
-! 3D Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ! Real 3x1 Vector Class
     type vector
         real :: x, y, z
         contains    
@@ -38,10 +16,22 @@ module classes
             procedure, pass :: vdot
             procedure, pass :: vcross
     end type
+    ! Complex 3x1 Vector Class
+    type cvector
+        complex :: x, y, z
+        contains    
+            procedure, pass :: cvnorm
+            procedure, pass :: cvprint
+            procedure, pass :: cvadd
+            procedure, pass :: cvsub
+            procedure, pass :: cvsmult
+            procedure, pass :: cvdot
+    end type
+    ! Input Vectors...
     type InputVec
         complex :: a, b
     endtype
-! ! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+! ! 2x2 Matrix Class
     type jmat
         complex :: aa, ab, ba, bb
         contains
@@ -57,74 +47,6 @@ module classes
 
     contains
 ! FUNCTIONS -------------------------------------------------------------------
-! ! Complex Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-!     ! Complex Norm
-!     real function cnorm(cdum) result(cpxout)
-!         implicit none
-!         type(cpx) :: cdum
-!         cpxout = sqrt(cdum%re**2 + cdum%im**2)
-!         return
-!     end function cnorm
-
-!     ! Print Complex Number
-!     subroutine cprint(cdum)
-!        implicit none
-!         class(cpx), intent(in) :: cdum
-!         write(*,*) '(',cdum%re,', i',cdum%im,')'
-!         return
-!      end subroutine cprint
-
-!     ! Complex Conjegate
-!     function conj(cdum) result(cconj)
-!         implicit none
-!         type(cpx), intent(in) :: cdum
-!         type(cpx) :: cconj
-!         cconj%re = cdum%re
-!         cconj%im = -cdum%im
-!         return
-!     end function conj
-
-!     ! Complex Addition
-!     function cadd(cdum,ca) result(caddout)
-!         implicit none
-!         type(cpx), intent(in) :: cdum, ca
-!         type(cpx) :: caddout
-!         caddout%re = cdum%re + ca%re
-!         caddout%im = cdum%im + ca%im
-!         return
-!     end function cadd
-
-!     ! Complex Subtraction
-!     function csub(cdum,ca) result(csubout)
-!         implicit none
-!         class(cpx), intent(in) :: cdum, ca
-!         type(cpx) :: csubout
-!         csubout%re = cdum%re - ca%re
-!         csubout%im = cdum%im - ca%im
-!         return
-!     end function csub
-
-!     ! Scalar Multiplication    
-!     function csmult(cdum,a) result(csmultout)
-!         implicit none
-!         type(cpx), intent(in) :: cdum
-!         real, intent(in) :: a   ! Scalar
-!         type(cpx) :: csmultout
-!         csmultout%re = cdum%re * a
-!         csmultout%im = cdum%im * a
-!         return
-!     end function csmult
-
-!     ! Complex Multiplication    
-!     function cmult(cdum,ca) result(cmultout)
-!         implicit none
-!         type(cpx), intent(in) :: cdum, ca
-!         type(cpx) :: cmultout
-!         cmultout%re = (cdum%re * ca%re) - (cdum%im * ca%im)
-!         cmultout%im = (cdum%re * ca%im) + (cdum%im * ca%re)
-!         return
-!     end function cmult
-
     ! Assign Complex Parts/Real Parts Multiplication    
     real function cpxmult(cdum,ca) result(valout)
         implicit none
@@ -135,7 +57,7 @@ module classes
         valout = cpx%re + cpx%im
         return
     end function cpxmult
-! Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+! Real 3x1 Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ! Norm    
     real function vnorm(dvec) result(vnormout)
         implicit none
@@ -205,7 +127,7 @@ module classes
         vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
         return
     end function vcross
-! Complex Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+! Complex 3x1 Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ! Norm    
     real function cvnorm(dvec) result(vnormout)
         implicit none
@@ -383,16 +305,5 @@ module classes
         vecout%z = vecin%y * matin%ab + vecin%z * matin%bb
         return
     end function MatVecMult
-    ! subroutine ComplexRules
-    !     type(vector)
-    !     if () then
-            
-    !     else if () then
-        
-    !     else
-
-    !     end if
-
-    ! end subroutine ComplexRules
 
 end module classes

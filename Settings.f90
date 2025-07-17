@@ -1,15 +1,13 @@
 ! Alex Prencis
-! 1/27/25
+! 7/17/2025 (Version 2.0)
 ! Animation Settings Quick-Change Sheet
-
+!==============================================================================
 module settings
     use classes
     implicit none
 ! Setting Variables
 ! Feel free to change variable values, or add new ones!
-
 ! Note: New variables must be reflected in the other linked programs.
-! Note: To change function, edit "z(i,j) = -func-" (line 51) in "Animation.f90"
 
 ! CONSTANTS/UNIVERSALS --------------------------------------------------------
 ! Constants (To add: "-type-, parameter :: -varname- = -value-")
@@ -17,15 +15,21 @@ module settings
     real, parameter :: e  = 2.71828182845904
 
 ! SIMULATION INPUTS -----------------------------------------------------------
+    ! Vector and Polarizers - - - - - - - - - - - - - - - - - - - - - - - - - -
     type(InputVec), parameter :: Electric = InputVec(CMPLX(1.0, 0.0), CMPLX(0.0, 0.0))   
     type(InputVec), parameter :: Magnetic = InputVec(CMPLX(0.0, 0.0), CMPLX(1.0, 0.0))
     
-    type(jmat), parameter :: JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(1.0, 0.0), CMPLX(1.0, 0.0), CMPLX(1.0, 0.0))
+    type(jmat), parameter :: JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 1.0),&
+                                             CMPLX(0.0, -1.0), CMPLX(1.0, 0.0))                                            
+                
     real, parameter :: theta = pi/2.0
-! VIDEO SETTINGS --------------------------------------------------------------
-! ! XXX Optional (No Fortran Computation, all handelled in GnuPlot; Use 1 for "y" and 0 for"n")
-!     integer, parameter :: PlotViaGnu = 0
+    real, parameter :: phix = 0.0
+    real, parameter :: phiy = 0.0
+    real, parameter :: phiz = 0.0
+    real, parameter :: omega = -2.0*PI
+    real, parameter :: lambda = 2.0*PI
 
+! VIDEO SETTINGS --------------------------------------------------------------
 ! Computation Settings
     integer, parameter :: resolution = 100
     integer, parameter :: frames = 40
@@ -75,18 +79,5 @@ module settings
 ! Other Options ("set"/"unset" are common modifiers)
     character(100), parameter :: gridopt = "unset grid"
     character(100), parameter :: keyopt  = "unset key"
-
-
-
-! XXX Simulated Function
-    ! contains
-    !    function PlotFunc (x,y,tR,framesR, n) result (output)
-    !        real, intent(in) :: x, y, tR, framesR
-    !        integer, intent(in) :: n
-    !        real :: output
-
-    !        output = 10.0*(1.0-(tR/framesR)) * sin(sqrt(x*x+y*y)-(tR*0.1))/(sqrt(x*x+y*y)+1)
-    !        return
-    !    end function PlotFunc        
 
 end module settings
