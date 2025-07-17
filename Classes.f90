@@ -3,23 +3,34 @@ module classes
     implicit none
 
 ! Build Classes ---------------------------------------------------------------
+! Complex Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ! type cpx
+    !     real :: re, im     
+    !     contains
+    !         procedure, pass :: cnorm
+    !         procedure, pass :: cprint
+    !         procedure, pass :: conj
+    !         procedure, pass :: cadd
+    !         procedure, pass :: csub
+    !         procedure, pass :: csmult
+    !         procedure, pass :: cmult
+    ! end type
 ! 3D Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     type vector
         complex :: x, y, z
-        contains
+        contains    
             procedure, pass :: vnorm
             procedure, pass :: vprint
-             procedure, pass :: vadd
+            procedure, pass :: vadd
             procedure, pass :: vsub
             procedure, pass :: vsmult
             procedure, pass :: vdot
             procedure, pass :: vcross
     end type
-
 ! ! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-       type jmat
+    type jmat
         complex :: aa, ab, ba, bb
-         contains
+        contains
             procedure, pass :: mprint
             procedure, pass :: msmult
             procedure, pass :: mmult
@@ -31,8 +42,86 @@ module classes
     end type
 
     contains
-
 ! FUNCTIONS -------------------------------------------------------------------
+! ! Complex Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+!     ! Complex Norm
+!     real function cnorm(cdum) result(cpxout)
+!         implicit none
+!         type(cpx) :: cdum
+!         cpxout = sqrt(cdum%re**2 + cdum%im**2)
+!         return
+!     end function cnorm
+
+!     ! Print Complex Number
+!     subroutine cprint(cdum)
+!        implicit none
+!         class(cpx), intent(in) :: cdum
+!         write(*,*) '(',cdum%re,', i',cdum%im,')'
+!         return
+!      end subroutine cprint
+
+!     ! Complex Conjegate
+!     function conj(cdum) result(cconj)
+!         implicit none
+!         type(cpx), intent(in) :: cdum
+!         type(cpx) :: cconj
+!         cconj%re = cdum%re
+!         cconj%im = -cdum%im
+!         return
+!     end function conj
+
+!     ! Complex Addition
+!     function cadd(cdum,ca) result(caddout)
+!         implicit none
+!         type(cpx), intent(in) :: cdum, ca
+!         type(cpx) :: caddout
+!         caddout%re = cdum%re + ca%re
+!         caddout%im = cdum%im + ca%im
+!         return
+!     end function cadd
+
+!     ! Complex Subtraction
+!     function csub(cdum,ca) result(csubout)
+!         implicit none
+!         class(cpx), intent(in) :: cdum, ca
+!         type(cpx) :: csubout
+!         csubout%re = cdum%re - ca%re
+!         csubout%im = cdum%im - ca%im
+!         return
+!     end function csub
+
+!     ! Scalar Multiplication    
+!     function csmult(cdum,a) result(csmultout)
+!         implicit none
+!         type(cpx), intent(in) :: cdum
+!         real, intent(in) :: a   ! Scalar
+!         type(cpx) :: csmultout
+!         csmultout%re = cdum%re * a
+!         csmultout%im = cdum%im * a
+!         return
+!     end function csmult
+
+!     ! Complex Multiplication    
+!     function cmult(cdum,ca) result(cmultout)
+!         implicit none
+!         type(cpx), intent(in) :: cdum, ca
+!         type(cpx) :: cmultout
+!         cmultout%re = (cdum%re * ca%re) - (cdum%im * ca%im)
+!         cmultout%im = (cdum%re * ca%im) + (cdum%im * ca%re)
+!         return
+!     end function cmult
+
+    ! Assign Complex Parts/Real Parts Multiplication    
+    real function cpxmult(cdum,ca) result(valout)
+        implicit none
+        complex :: cpx
+        complex, intent(in) :: cdum, ca
+        cpx%re = cdum%re * ca%re
+        cpx%im = cdum%im * ca%im
+        valout = cpx%re + cpx%im
+        return
+    end function cpxmult
+
 ! Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ! Norm    
     real function vnorm(dvec) result(vnormout)
@@ -213,15 +302,17 @@ module classes
         vecout%z = 0.0
         return
     end function mattovec
-
-! Assign Complex Parts/Real Parts Multiplication    
-    function cpxmult(dum,a) result(cpxout)
-        implicit none
-        complex :: smultout
-        complex, intent(in) :: dum, a   ! Scalar
-        cpxout%re = dum%re * a%re
-        cpxout%im = dum%im * a%im
-        return
-    end function cpxmult
     
+    ! subroutine ComplexRules
+    !     type(vector)
+    !     if () then
+            
+    !     else if () then
+        
+    !     else
+
+    !     end if
+
+    ! end subroutine ComplexRules
+
 end module classes
