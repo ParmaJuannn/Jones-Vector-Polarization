@@ -15,13 +15,15 @@ module settings
 
 ! Computation Settings
     integer, parameter :: resolution = 200
-    integer, parameter :: frames = 120
+    integer, parameter :: frames = 20
 
     ! Constants (To add: "-type-, parameter :: -varname- = -value-")
     real, parameter :: pi = 3.14159265358979
     real, parameter :: e  = 2.71828182845904
 
-! Camera Angle ("Vertical Angle, Horizontal Angle" - Values Must be between 0 and 360) {Default is 30,60}
+! Camera Angle 
+! ("Vertical Angle, Horizontal Angle" - Values Must be between 0 and 360) {Default is 60,30}
+! "0,90" is (x,y); "90,90" is (y,z) view; "90,0" is (x,z) view
     character(100), parameter :: view = "set view "//"60,30"
 
 ! Variable Ranges

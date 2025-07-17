@@ -1,6 +1,9 @@
 # Animation MakeFile
-animator.exe: Classes.o Settings.o GnuStyle.o Vectors.o
-	gfortran Classes.o Settings.o GnuStyle.o Vectors.o -o animator.exe
+# animator.exe: Classes.o Settings.o GnuStyle.o Vectors.o
+# 	gfortran Classes.o Settings.o GnuStyle.o Vectors.o -o animator.exe
+
+animator.exe: Classes.o Test.f90
+	gfortran Classes.o Test.f90 -o animator.exe
 
 Vectors.o: Vectors.f90
 	gfortran -c Vectors.f90

@@ -5,24 +5,24 @@ module classes
 ! Build Classes ---------------------------------------------------------------
 ! 3D Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     type vector
-        real :: x, y, z
+        complex :: x, y, z
         contains
             procedure, pass :: vnorm
             procedure, pass :: vprint
-            procedure, pass :: vadd
+             procedure, pass :: vadd
             procedure, pass :: vsub
             procedure, pass :: vsmult
             procedure, pass :: vdot
             procedure, pass :: vcross
     end type
 
-! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-      type jmat
-        real :: aa, ab, ba, bb
-        contains
+! ! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+       type jmat
+        complex :: aa, ab, ba, bb
+         contains
             procedure, pass :: mprint
             procedure, pass :: msmult
-            procedure, pass :: mmmult
+            procedure, pass :: mmult
             procedure, pass :: madd
             procedure, pass :: msub
             procedure, pass :: mtrans
@@ -38,17 +38,17 @@ module classes
     real function vnorm(dvec) result(vnormout)
         implicit none
         class(vector), intent(in) :: dvec
-        vnormout = sqrt(dvec%x**2 + dvec%y**2 + dvec%z**2)
+        vnormout = sqrt(dvec%x%re**2 + dvec%x%im**2 +dvec%y%re**2 + dvec%y%im**2 + dvec%z%re**2 + dvec%z%im**2)
         return
     end function vnorm
 
-    ! Print 
+!     ! Print 
     subroutine vprint(dvec)
        implicit none
         class(vector), intent(in) :: dvec
-        write(*,*) '(',dvec%x,',',dvec%y,',',dvec%z,')'
+        write(*,*) '(',dvec%x%re,'+ i',dvec%x%im,',',dvec%y%re,'+ i',dvec%y%im,',',dvec%z%re,'+ i',dvec%z%im,')'
         return
-    end subroutine vprint
+     end subroutine vprint
 
     ! Vector Addition
     function vadd(dvec,va) result(addout)
@@ -88,12 +88,12 @@ module classes
     real function vdot(dvec, va) result(vdotout) 
         implicit none
         class(vector), intent(in) :: dvec, va
-        vdotout = (dvec%x * va%x) + (dvec%y * va%y) + (dvec%z * va%z)   
+        vdotout = (dvec%x * CONJG(va%x)) + (dvec%y * CONJG(va%y)) + (dvec%z * CONJG(va%z))
         return
     end function vdot
 
     ! Vector Cross Product
-    ! Only works in 3 or 7*(w/o Jacobian Identity) Dimentions
+    ! Only works in 3 or 7*(w/o Jacobian Identity) Dimentions *** Kinda Doesn't Work for Complex :(
     function vcross(dvec,va) result(vcrossout)
         implicit none
         class(vector), intent(in) :: dvec, va
@@ -103,25 +103,27 @@ module classes
         vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
         return
     end function vcross
-! 2x2 Matrix Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
-    ! Print
+
+! ! 2x2 Matrix Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
+!   Print
     subroutine mprint(dmat)
-        implicit none
+         implicit none
         class(jmat), intent(in) :: dmat
-        write(*,*) '[(',dmat%aa,',',dmat%ab,'),(',dmat%ba,',',dmat%bb,')]'
+        write(*,*) '[(',dmat%aa%re,'+ i',dmat%aa%im,',',dmat%ab%re,'+ i',dmat%ab%im,'),('&
+                      &,dmat%ba%re,'+ i',dmat%ba%im,',',dmat%bb%re,'+ i',dmat%bb%im,')]'
         return
     end subroutine mprint 
 
     ! Matrix Multiplication
-    function mmmult(dmat,jma) result(mmmultout)
+    function mmult(dmat,jma) result(mmultout)
         class(jmat), intent(in) :: dmat, jma
-        type(jmat) :: mmmultout
-        mmmultout%aa = dmat%aa * jma%aa + dmat%ab * jma%ba
-        mmmultout%ab = dmat%aa * jma%ab + dmat%ab * jma%bb
-        mmmultout%ba = dmat%ba * jma%aa + dmat%bb * jma%ba
-        mmmultout%bb = dmat%ba * jma%ab + dmat%bb * jma%bb
+        type(jmat) :: mmultout
+        mmultout%aa = dmat%aa * jma%aa + dmat%ab * jma%ba
+        mmultout%ab = dmat%aa * jma%ab + dmat%ab * jma%bb
+        mmultout%ba = dmat%ba * jma%aa + dmat%bb * jma%ba
+        mmultout%bb = dmat%ba * jma%ab + dmat%bb * jma%bb
         return
-    end function mmmult
+    end function mmult
 
     ! Scaler Multiplication
     function msmult(dmat,C) result(msmultout)
@@ -188,7 +190,7 @@ module classes
         return
     end function minvt
 
-! Combined --------------------------------------------------------------------
+! Other --------------------------------------------------------------------
 ! Conversions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     function vectomat(A,B) result(matout)
         real, intent(in) :: A,B
@@ -211,5 +213,15 @@ module classes
         vecout%z = 0.0
         return
     end function mattovec
+
+! Assign Complex Parts/Real Parts Multiplication    
+    function cpxmult(dum,a) result(cpxout)
+        implicit none
+        complex :: smultout
+        complex, intent(in) :: dum, a   ! Scalar
+        cpxout%re = dum%re * a%re
+        cpxout%im = dum%im * a%im
+        return
+    end function cpxmult
     
 end module classes

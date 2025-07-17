@@ -21,6 +21,7 @@ program animation
     real :: x, y, z, p(0:n, 0:n)
     real :: tR, framesR, iR, jR
     real :: C, Dum
+    complex :: Wave, DumCpx
     
     real :: theta
     real :: phix = 0.0
@@ -36,20 +37,18 @@ program animation
     character(13) :: framename
     character(100) :: Sfunc
 
-    type(vector) :: vecEF
-    type(vector) :: vecMF
-    type(vector) :: vecS
+    type(vector) :: vecEF, vecMF, vecS
     type(vector) :: JonesVec
-    type(vector) :: VecDum
+    type(vector) :: VecDum, Vectmp
 
     type(jmat) :: Idn = jmat(1.0, 0.0, 0.0, 1.0)
     type(jmat) :: Img = jmat(0.0, -1.0, 1.0, 0.0)
-    type(jmat) :: RotMat
+    type(jmat) :: RotMat, NegRotMat
 
     type(jmat) :: JonesMat
-    type(jmat) :: matEF
-    type(jmat) :: matMF
-    type(jmat) :: MatDum
+    type(jmat) :: matEF, matMF
+    type(jmat) :: matEFin, matMFin
+    type(jmat) :: MatDum, Mattmp
 
 ! Initializations
     tString = "1"
@@ -78,8 +77,8 @@ program animation
     !JonesMat = Jonesmat%msmult(0.5)
     !RotMat = jmat(cos(theta), -sin(theta), sin(theta), cos(theta))
 
-    !matEF = RotMat%mmmult(matEF)
-    !matMF = RotMat%mmmult(matMF)
+    !matEF = RotMat%mmult(matEF)
+    !matMF = RotMat%mmult(matMF)
 
     !call JonesMat%mprint()
     !call RotMat%mprint()
@@ -99,26 +98,32 @@ program animation
             y = miny
             z = minz
             do i = 1, n
-                theta = x/2.0
+                theta = PI/2.0
                 RotMat = jmat(cos(theta), -sin(theta), sin(theta), cos(theta))
-                matEF = jmat(1.0, 0.0, 0.0, 0.0)   
-                matMF = jmat(0.0, 0.0, 1.0, 0.0)
+                NegRotMat = jmat(cos(-1.0*theta), -sin(-1.0*theta), sin(-1.0*theta), cos(-1.0*theta))
+                JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 1.0), CMPLX(0.0, -1.0), CMPLX(1.0, 0.0))   
 
-                matEF = RotMat%mmmult(matEF)
-                matMF = RotMat%mmmult(matMF)
+                matEFin = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 0.0), CMPLX(0.0, 0.0), CMPLX(0.0, 0.0))   
+                matMFin = jmat(CMPLX(0.0, 0.0), CMPLX(0.0, 0.0), CMPLX(1.0, 0.0), CMPLX(0.0, 0.0))
 
-                C = 6.0*sin(x - 4.0*PI*tR/framesR)
+                matEF = matEFin%mmult(JonesMat)
+                matMF = matMFin%mmult(JonesMat)
+
+                Wave%re = 6.0*cos(x - 4.0*PI*tR/framesR)
+                Wave%im = 6.0*sin(x - 4.0*PI*tR/framesR)
+
                 vecS = vector(x, 0.0, 0.0)
-                vecEF = vector(x, C * matEF%aa, C * matEF%ba)
-                vecMF = vector(x, C * matMF%aa, C * matMF%ba)
-                
-                if (x < 0.079 .AND. x > -0.079) then
-                    VecDum = vecEF%vcross(vecMF)
-                else
-                    VecDum = vector(0.0, 0.0, 0.0)
-                end if
 
-                write(LUNin,*) vecS, vecEF, vecMF, VecDum
+                vecEF = vector(x, cpxmult(matEF%aa, Wave), cpxmult(matEF%ba, Wave))
+                vecMF = vector(x, cpxmult(matMF%aa, Wave), cpxmult(matMF%ba, Wave))
+
+                ! if (x < 0.079 .AND. x > -0.079) then
+                !     VecDum = vecEF%vcross(vecMF)
+                ! else
+                !     VecDum = vector(0.0, 0.0, 0.0)
+                ! end if
+
+                write(LUNin,*) vecS, vecEF, vecMF!, VecDum
                 x = x + dx
             end do
 
