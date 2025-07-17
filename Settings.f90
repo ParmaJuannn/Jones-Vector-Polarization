@@ -3,6 +3,7 @@
 ! Animation Settings Quick-Change Sheet
 
 module settings
+    use classes
     implicit none
 ! Setting Variables
 ! Feel free to change variable values, or add new ones!
@@ -10,16 +11,23 @@ module settings
 ! Note: New variables must be reflected in the other linked programs.
 ! Note: To change function, edit "z(i,j) = -func-" (line 51) in "Animation.f90"
 
-!Optional (No Fortran Computation, all handelled in GnuPlot; Use 1 for "y" and 0 for"n")
-    integer, parameter :: PlotViaGnu = 0
-
-! Computation Settings
-    integer, parameter :: resolution = 200
-    integer, parameter :: frames = 20
-
-    ! Constants (To add: "-type-, parameter :: -varname- = -value-")
+! CONSTANTS/UNIVERSALS --------------------------------------------------------
+! Constants (To add: "-type-, parameter :: -varname- = -value-")
     real, parameter :: pi = 3.14159265358979
     real, parameter :: e  = 2.71828182845904
+
+! SIMULATION INPUTS -----------------------------------------------------------
+    type(InputVec), parameter :: Electric = InputVec(CMPLX(1.0, 0.0), CMPLX(0.0, 0.0))   
+    type(InputVec), parameter :: Magnetic = InputVec(CMPLX(0.0, 0.0), CMPLX(1.0, 0.0))
+    type(jmat), parameter :: JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 1.0), CMPLX(0.0, -1.0), CMPLX(1.0, 0.0))
+    real, parameter :: theta = pi/2.0
+! VIDEO SETTINGS --------------------------------------------------------------
+! ! XXX Optional (No Fortran Computation, all handelled in GnuPlot; Use 1 for "y" and 0 for"n")
+!     integer, parameter :: PlotViaGnu = 0
+
+! Computation Settings
+    integer, parameter :: resolution = 100
+    integer, parameter :: frames = 120
 
 ! Camera Angle 
 ! ("Vertical Angle, Horizontal Angle" - Values Must be between 0 and 360) {Default is 60,30}
@@ -68,18 +76,15 @@ module settings
 
 
 
-! Simulated Function
-    contains
-       function PlotFunc (x,y,tR,framesR, n) result (output)
-           real, intent(in) :: x, y, tR, framesR
-           integer, intent(in) :: n
-           real :: output
+! XXX Simulated Function
+    ! contains
+    !    function PlotFunc (x,y,tR,framesR, n) result (output)
+    !        real, intent(in) :: x, y, tR, framesR
+    !        integer, intent(in) :: n
+    !        real :: output
 
-           output = 10.0*(1.0-(tR/framesR)) * sin(sqrt(x*x+y*y)-(tR*0.1))/(sqrt(x*x+y*y)+1)
-           return
-       end function PlotFunc        
-
-
-
+    !        output = 10.0*(1.0-(tR/framesR)) * sin(sqrt(x*x+y*y)-(tR*0.1))/(sqrt(x*x+y*y)+1)
+    !        return
+    !    end function PlotFunc        
 
 end module settings

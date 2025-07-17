@@ -6,8 +6,8 @@ program animation
     
 ! Implort Mods
     use gnustyle
-    use settings, only : pi,e,minx,maxx,miny,maxy,minz,maxz,frames,PlotViaGnu
-    use settings, only : PlotFunc
+    use settings, only : pi,e,minx,maxx,miny,maxy,minz,maxz,frames
+    use settings, only : Electric, Magnetic, JonesMat, theta
     use settings, only : n => resolution
     use classes
 
@@ -24,7 +24,6 @@ program animation
     
     complex :: Wave, DumCpx
     
-    real :: theta
     real :: phix = 0.0
     real :: phiy = 0.0
     real :: phiz = 0.0
@@ -39,6 +38,7 @@ program animation
     character(100) :: Sfunc
 
     type(vector) :: vecEF, vecMF, vecS
+    type(cvector) :: cvecEF, cvecMF, cvecS, cvectmp
     type(vector) :: JonesVec
     type(vector) :: VecDum, Vectmp
 
@@ -46,9 +46,8 @@ program animation
     type(jmat) :: Img = jmat(0.0, -1.0, 1.0, 0.0)
     type(jmat) :: RotMat, NegRotMat
 
-    type(jmat) :: JonesMat
     type(jmat) :: matEF, matMF
-    type(jmat) :: matEFin, matMFin
+    type(jmat) :: matEFin, matMFin, JonesMatin
     type(jmat) :: MatDum, Mattmp
 
 ! Initializations
@@ -99,31 +98,53 @@ program animation
             y = miny
             z = minz
             do i = 1, n
-                theta = PI/2.0
                 RotMat = jmat(cos(theta), -sin(theta), sin(theta), cos(theta))
                 NegRotMat = jmat(cos(-1.0*theta), -sin(-1.0*theta), sin(-1.0*theta), cos(-1.0*theta))
-                JonesMat = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 1.0), CMPLX(0.0, -1.0), CMPLX(1.0, 0.0))   
 
-                matEFin = jmat(CMPLX(1.0, 0.0), CMPLX(0.0, 0.0), CMPLX(0.0, 0.0), CMPLX(0.0, 0.0))   
-                matMFin = jmat(CMPLX(0.0, 0.0), CMPLX(0.0, 0.0), CMPLX(1.0, 0.0), CMPLX(0.0, 0.0))
+                cvecEF = cvector(x, Electric%a, Electric%b)
+                cvecEF = cvector(x, Magnetic%a, Magnetic%b)
+                if (t==1 .AND. i==1) then
+                    write(*,*) "INPUT"
+                    call JonesMat%mprint()
+                    call cvecEF%cvprint()
+                    call cvecMF%cvprint()
+                    write(*,*) ""
+                end if
+                cvecEF = MatVecMult(cvecEF,JonesMat)
+                cvecMF = MatVecMult(cvecEF,JonesMat)
+                if (t==1 .AND. i==1) then
+                    write(*,*) "POLARIZED"
+                    call cvecEF%cvprint()
+                    call cvecEF%cvprint()
+                    write(*,*) ""
+                end if
 
-                matEF = matEFin%mmult(JonesMat)
-                matMF = matMFin%mmult(JonesMat)
+                Wave%re = 6.0*cos(x - 2.0*PI*tR/framesR)
+                Wave%im = 6.0*sin(x - 2.0*PI*tR/framesR)
 
-                Wave%re = 6.0*cos(x - 4.0*PI*tR/framesR)
-                Wave%im = 6.0*sin(x - 4.0*PI*tR/framesR)
-
-                vecS = vector(x, 0.0, 0.0)
-
-                vecEF = vector(x, cpxmult(matEF%aa, Wave), cpxmult(matEF%ba, Wave))
-                vecMF = vector(x, cpxmult(matMF%aa, Wave), cpxmult(matMF%ba, Wave))
+                cvecEF = cvector(cvecEF%x, cpxmult(cvecEF%y, Wave), cpxmult(cvecEF%z, Wave))
+                cvecMF = cvector(cvecMF%x, cpxmult(cvecMF%y, Wave), cpxmult(cvecMF%z, Wave))
+                if (t==1 .AND. i==1) then
+                    write(*,*) "Wave"
+                    call cvecEF%cvprint()
+                    call cvecEF%cvprint()
+                    write(*,*) ""
+                end if
+                vecEF = vector(cvecEF%x%re, cvecEF%y%re + cvecEF%y%im, cvecEF%z%re + cvecEF%z%im)
+                vecMF = vector(cvecEF%x%re, cvecMF%y%re + cvecMF%y%im, cvecMF%z%re + cvecMF%z%im)
+                if (t==1 .AND. i==1) then
+                    write(*,*) "FINAL"
+                    call vecEF%vprint()
+                    call vecEF%vprint()
+                    write(*,*) ""
+                end if
 
                 ! if (x < 0.079 .AND. x > -0.079) then
                 !     VecDum = vecEF%vcross(vecMF)
                 ! else
                 !     VecDum = vector(0.0, 0.0, 0.0)
                 ! end if
-
+                vecS = vector(x, 0.0, 0.0)
                 write(LUNin,*) vecS, vecEF, vecMF!, VecDum
                 x = x + dx
             end do
@@ -145,8 +166,8 @@ program animation
                 -preset slow -crf 18 animation.avi')
 
 ! Clear Cache
-    ! call system('rm -rf dataANI')
-    ! call system('rm -rf framesANI')
+    call system('rm -rf dataANI')
+    call system('rm -rf framesANI')
 
 ! Termination Section
     stop 0

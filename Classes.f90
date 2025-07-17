@@ -15,9 +15,20 @@ module classes
     !         procedure, pass :: csmult
     !         procedure, pass :: cmult
     ! end type
+! 3D Complex Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    type cvector
+        complex :: x, y, z
+        contains    
+            procedure, pass :: cvnorm
+            procedure, pass :: cvprint
+            procedure, pass :: cvadd
+            procedure, pass :: cvsub
+            procedure, pass :: cvsmult
+            procedure, pass :: cvdot
+    end type
 ! 3D Vector Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     type vector
-        complex :: x, y, z
+        real :: x, y, z
         contains    
             procedure, pass :: vnorm
             procedure, pass :: vprint
@@ -27,6 +38,9 @@ module classes
             procedure, pass :: vdot
             procedure, pass :: vcross
     end type
+    type InputVec
+        complex :: a, b
+    endtype
 ! ! 2x2 Matrix Class - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
     type jmat
         complex :: aa, ab, ba, bb
@@ -121,13 +135,12 @@ module classes
         valout = cpx%re + cpx%im
         return
     end function cpxmult
-
 ! Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     ! Norm    
     real function vnorm(dvec) result(vnormout)
         implicit none
         class(vector), intent(in) :: dvec
-        vnormout = sqrt(dvec%x%re**2 + dvec%x%im**2 +dvec%y%re**2 + dvec%y%im**2 + dvec%z%re**2 + dvec%z%im**2)
+        vnormout = sqrt(dvec%x**2 + dvec%y**2 + dvec%z**2)
         return
     end function vnorm
 
@@ -135,7 +148,7 @@ module classes
     subroutine vprint(dvec)
        implicit none
         class(vector), intent(in) :: dvec
-        write(*,*) '(',dvec%x%re,'+ i',dvec%x%im,',',dvec%y%re,'+ i',dvec%y%im,',',dvec%z%re,'+ i',dvec%z%im,')'
+        write(*,*) '(',dvec%x,',',dvec%y,',',dvec%z,')'
         return
      end subroutine vprint
 
@@ -177,7 +190,7 @@ module classes
     real function vdot(dvec, va) result(vdotout) 
         implicit none
         class(vector), intent(in) :: dvec, va
-        vdotout = (dvec%x * CONJG(va%x)) + (dvec%y * CONJG(va%y)) + (dvec%z * CONJG(va%z))
+        vdotout = (dvec%x * va%x) + (dvec%y * va%y) + (dvec%z * va%z)
         return
     end function vdot
 
@@ -192,6 +205,64 @@ module classes
         vcrossout%z = (dvec%x * va%y) - (dvec%y * va%x)
         return
     end function vcross
+! Complex Vector Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    ! Norm    
+    real function cvnorm(dvec) result(vnormout)
+        implicit none
+        class(cvector), intent(in) :: dvec
+        vnormout = sqrt(dvec%x%re**2 + dvec%x%im**2 +dvec%y%re**2 + dvec%y%im**2 + dvec%z%re**2 + dvec%z%im**2)
+        return
+    end function cvnorm
+
+!     ! Print 
+    subroutine cvprint(dvec)
+       implicit none
+        class(cvector), intent(in) :: dvec
+        write(*,*) '(',dvec%x%re,'+ i',dvec%x%im,',',dvec%y%re,'+ i',dvec%y%im,',',dvec%z%re,'+ i',dvec%z%im,')'
+        return
+     end subroutine cvprint
+
+    ! Vector Addition
+    function cvadd(dvec,va) result(addout)
+        implicit none
+        class(cvector), intent(in) :: dvec, va
+        type(cvector) :: addout
+        addout%x = dvec%x + va%x
+        addout%y = dvec%y + va%y
+        addout%z = dvec%z + va%z
+        return
+    end function cvadd
+
+    ! Vector Subtraction
+    function cvsub(dvec,va) result(subout)
+        implicit none
+        class(cvector), intent(in) :: dvec, va
+        type(cvector) :: subout
+        subout%x = dvec%x - va%x
+        subout%y = dvec%y - va%y
+        subout%z = dvec%z - va%z
+        return
+    end function cvsub
+
+    ! Scalar Multiplication    
+    function cvsmult(dvec,a) result(smultout)
+        implicit none
+        type(cvector) :: smultout
+        class(cvector), intent(in) :: dvec
+        real, intent(in) :: a   ! Scalar
+        smultout%x = dvec%x * a
+        smultout%y = dvec%y * a
+        smultout%z = dvec%z * a
+        return
+    end function cvsmult
+
+    ! Vector Dot Product
+    real function cvdot(dvec, va) result(vdotout) 
+        implicit none
+        class(cvector), intent(in) :: dvec, va
+        vdotout = (dvec%x * CONJG(va%x)) + (dvec%y * CONJG(va%y)) + (dvec%z * CONJG(va%z))
+        return
+    end function cvdot
 
 ! ! 2x2 Matrix Functions - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 !   Print
@@ -303,6 +374,15 @@ module classes
         return
     end function mattovec
     
+    function MatVecMult(vecin, matin) result(vecout)
+        type(cvector), intent(in) :: vecin
+        type(jmat), intent(in) :: matin
+        type(cvector) :: vecout
+        vecout%x = vecin%x
+        vecout%y = vecin%y * matin%aa + vecin%z * matin%ba
+        vecout%z = vecin%y * matin%ab + vecin%z * matin%bb
+        return
+    end function MatVecMult
     ! subroutine ComplexRules
     !     type(vector)
     !     if () then
